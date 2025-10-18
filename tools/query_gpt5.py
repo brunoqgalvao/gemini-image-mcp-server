@@ -29,9 +29,10 @@ except ImportError:
 class GPT5Query:
     """Handler for querying OpenAI's GPT-5 models."""
 
-    VALID_MODELS = ['gpt-5', 'gpt-5-mini', 'gpt-5-nano']
+    VALID_MODELS = ['gpt-5', 'gpt-5-mini', 'gpt-5-nano', 'gpt-5-pro']
     VALID_REASONING_EFFORTS = ['minimal', 'low', 'medium', 'high']
-    API_URL = 'https://api.openai.com/v1/chat/completions'
+    CHAT_API_URL = 'https://api.openai.com/v1/chat/completions'
+    RESPONSES_API_URL = 'https://api.openai.com/v1/responses'
 
     def __init__(
         self,
@@ -104,21 +105,32 @@ class GPT5Query:
             'Authorization': f'Bearer {self.api_key}'
         }
 
-        payload = {
-            'model': self.model,
-            'messages': [
-                {
-                    'role': 'user',
-                    'content': message_content
-                }
-            ],
-            'reasoning_effort': self.reasoning_effort,
-            'max_completion_tokens': self.max_tokens
-        }
+        # GPT-5-pro uses the Responses API, others use Chat Completions API
+        if self.model == 'gpt-5-pro':
+            api_url = self.RESPONSES_API_URL
+            payload = {
+                'model': self.model,
+                'input': message_content,
+                'reasoning_effort': self.reasoning_effort,
+                'max_output_tokens': self.max_tokens
+            }
+        else:
+            api_url = self.CHAT_API_URL
+            payload = {
+                'model': self.model,
+                'messages': [
+                    {
+                        'role': 'user',
+                        'content': message_content
+                    }
+                ],
+                'reasoning_effort': self.reasoning_effort,
+                'max_completion_tokens': self.max_tokens
+            }
 
         # Make the request
         response = requests.post(
-            self.API_URL,
+            api_url,
             headers=headers,
             json=payload,
             timeout=120
@@ -145,8 +157,19 @@ class GPT5Query:
         output.append("=" * 80)
         output.append("")
 
+        # Handle both Chat Completions and Responses API formats
+        content = None
         if 'choices' in response_data and response_data['choices']:
+            # Chat Completions API format
             content = response_data['choices'][0].get('message', {}).get('content', '')
+        elif 'output' in response_data:
+            # Responses API format
+            if isinstance(response_data['output'], str):
+                content = response_data['output']
+            elif isinstance(response_data['output'], dict):
+                content = response_data['output'].get('content', '')
+
+        if content:
             output.append(content)
         else:
             output.append("Unexpected response format:")
@@ -158,8 +181,8 @@ class GPT5Query:
         # Usage information
         usage = response_data.get('usage', {})
         total_tokens = usage.get('total_tokens', 'N/A')
-        prompt_tokens = usage.get('prompt_tokens', 'N/A')
-        completion_tokens = usage.get('completion_tokens', 'N/A')
+        prompt_tokens = usage.get('prompt_tokens', usage.get('input_tokens', 'N/A'))
+        completion_tokens = usage.get('completion_tokens', usage.get('output_tokens', 'N/A'))
 
         output.append(f"Usage: {total_tokens} tokens total ({prompt_tokens} prompt, {completion_tokens} completion)")
         output.append("=" * 80)

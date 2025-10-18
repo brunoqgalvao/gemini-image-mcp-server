@@ -19,12 +19,33 @@ Includes both a **Python CLI tool** and a **Model Context Protocol (MCP) server*
 
 ### Option 1: MCP Server (Recommended for AI Assistants)
 
-#### Quick Install
+#### Simplest Install (using npx)
+
+For Claude Code MCP configuration, you can reference the package directly via GitHub:
+
+**Add to your MCP settings** (`~/.config/claude/claude_desktop_config.json`):
+```json
+{
+  "mcpServers": {
+    "gemini-image": {
+      "command": "npx",
+      "args": ["-y", "github:brunoqgalvao/gemini-image-mcp-server"],
+      "env": {
+        "GEMINI_API_KEY": "your_api_key_here"
+      }
+    }
+  }
+}
+```
+
+Then restart Claude Code! The `generate_image` tool will be available instantly.
+
+#### Local Install
 
 ```bash
 # Clone the repository
-git clone <your-repo-url>
-cd agent-dispatcher
+git clone https://github.com/brunoqgalvao/gemini-image-mcp-server.git
+cd gemini-image-mcp-server
 
 # Run the installer
 ./install.sh
@@ -88,35 +109,32 @@ GEMINI_API_KEY=your_api_key_here
 
 #### Installing on Another Computer
 
-To use this MCP server on a different computer:
+**Easiest way** - Just use npx! On any computer with Node.js:
 
-1. **Push to GitHub** (recommended):
-```bash
-# Initialize git if not already done
-git init
-git add .
-git commit -m "Initial commit"
-git remote add origin <your-github-repo-url>
-git push -u origin main
+Add to Claude Code MCP settings:
+```json
+{
+  "mcpServers": {
+    "gemini-image": {
+      "command": "npx",
+      "args": ["-y", "github:brunoqgalvao/gemini-image-mcp-server"],
+      "env": {
+        "GEMINI_API_KEY": "your_api_key_here"
+      }
+    }
+  }
+}
 ```
 
-2. **On the other computer**:
+No cloning needed! `npx` will fetch and run it automatically.
+
+**Alternative: Local installation**
 ```bash
 # Clone and install
-git clone <your-github-repo-url>
-cd agent-dispatcher
+git clone https://github.com/brunoqgalvao/gemini-image-mcp-server.git
+cd gemini-image-mcp-server
 ./install.sh
 ```
-
-3. **Add your API key** to the `.env` file
-
-4. **Configure Claude Code** with the absolute path on that computer
-
-**Alternative: Manual Transfer**
-- Copy the entire `agent-dispatcher` folder to the other computer
-- Run `npm install` to install dependencies
-- Create `.env` file with your API key
-- Configure Claude Code MCP settings
 
 ### Option 2: Python CLI Tool
 
