@@ -1,0 +1,26 @@
+{
+  "name": "gemini-image-mcp-server",
+  "version": "1.0.0",
+  "description": "MCP server for Gemini 2.5 Flash Image (Nano Banana) - Generate and edit images using Google's AI",
+  "type": "module",
+  "bin": {
+    "gemini-image-mcp": "./index.js"
+  },
+  "scripts": {
+    "start": "node index.js"
+  },
+  "keywords": [
+    "mcp",
+    "gemini",
+    "image-generation",
+    "nano-banana",
+    "ai",
+    "google-ai"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.4",
+    "dotenv": "^16.4.5"
+  }
+}
