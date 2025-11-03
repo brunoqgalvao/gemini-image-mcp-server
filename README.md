@@ -2,6 +2,10 @@
 
 A tool for generating and editing images using Google's Gemini 2.5 Flash Image API (affectionately known as "Nano Banana").
 
+<a href="https://glama.ai/mcp/servers/@brunoqgalvao/gemini-image-mcp-server">
+  <img width="380" height="200" src="https://glama.ai/mcp/servers/@brunoqgalvao/gemini-image-mcp-server/badge" alt="Gemini Flash Image Server MCP server" />
+</a>
+
 Includes both a **Python CLI tool** and a **Model Context Protocol (MCP) server** for integration with AI assistants like Claude Code.
 
 ## Features
